@@ -17,6 +17,7 @@
 
 from cmk.rulesets.v1 import (
     Title,
+    Label,
 )
 from cmk.rulesets.v1.form_specs import (
     CascadingSingleChoice,
@@ -30,6 +31,8 @@ from cmk.rulesets.v1.form_specs import (
     SimpleLevels,
     TimeMagnitude,
     TimeSpan,
+    BooleanChoice,
+    DefaultValue
 )
 from cmk.rulesets.v1.rule_specs import (
     CheckParameters,
@@ -79,11 +82,19 @@ def _state_mapping_elements() -> dict:
     for state_id, state_name in _LINK_STATES:
         elements[f"vpn_state_{state_id}"] = DictElement(
             parameter_form=CascadingSingleChoice(
-                title=Title(f"State: {state_name}"),
+                title=Title(f"State for device state '{state_name}'"),
                 elements=_STATE_CHOICES,
             ),
             required=False,
         )
+
+    elements[f"state_on_change"] = DictElement(
+            parameter_form=CascadingSingleChoice(
+                title=Title(f"State for device state change"),
+                elements=_STATE_CHOICES,
+            ),
+            required=False,
+        )        
     return elements
 
 
@@ -91,7 +102,7 @@ def _parameter_valuespec_velocloud_link():
     state_elements = _state_mapping_elements()
     return Dictionary(
         title=Title("Levels for Link parameters"),
-        ignored_elements=["raw_state"],
+        ignored_elements=("raw_state",),
         elements={
             "rx_latency": DictElement(
                 parameter_form=SimpleLevels(
@@ -113,7 +124,7 @@ def _parameter_valuespec_velocloud_link():
                     ),
                     prefill_fixed_levels=InputHint(value=(0.02, 0.05)),
                 )),
-            **state_elements,
+            **state_elements,           
         },
     )
 

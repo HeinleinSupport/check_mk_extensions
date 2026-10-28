@@ -229,7 +229,7 @@ def parse_velocloud_link(string_table: StringTable):
         txjittergauge, rxjittergauge, txlatencygauge, rxlatencygauge, txlostgauge, rxlostgauge, \
         txpackets, rxpackets, txbytes, rxbytes in string_table:
         if intf in section:
-            raise '%s is duplicate' % intf
+            raise Exception('%s is duplicate' % intf)
         section[intf] = {
             'name': name,
             'if_out_unicast': int(txpackets),
@@ -317,18 +317,21 @@ def check_velocloud_link(item, params, section) -> CheckResult:
             # Allow ruleset to override the default state mapping
             _param_state_key = f"vpn_state_{data['raw_state']}"
             _param_state_override = params.get(_param_state_key)
+            _state_map = {"ok": State.OK, "warn": State.WARN, "crit": State.CRIT, "unknown": State.UNKNOWN}
             if _param_state_override is not None:
                 # CascadingSingleChoice returns a tuple (name, value)
-                _override_name = _param_state_override[0] if isinstance(_param_state_override, tuple) else _param_state_override
-                _state_map = {"ok": State.OK, "warn": State.WARN, "crit": State.CRIT, "unknown": State.UNKNOWN}
+                _override_name = _param_state_override[0] if isinstance(_param_state_override, tuple) else _param_state_override                
                 _effective_state = _state_map.get(_override_name, data["state"][0])
             else:
                 _effective_state = data["state"][0]
-            yield Result(state=_effective_state,
-                         summary='State is %s' % data['state'][1])
+            yield Result(state=_effective_state, # type: ignore
+                         summary='State is now %s' % data['state'][1])
+
+            state_on_state_change = params.get("state_on_change")
+            state_on_state_change = State(_state_map.get(state_on_state_change[0]) if state_on_state_change else State.WARN)            
             if data['raw_state'] != params.get('raw_state'):
-                yield Result(state=State.WARN,
-                             summary='State has changed from %s' % (_velocloud_map_vpn_state.get(params.get('raw_state'),
+                yield Result(state=state_on_state_change,
+                             summary='State has changed, was %s' % (_velocloud_map_vpn_state.get(params.get('raw_state'),
                                                                                                             (3, 'Unknown'))[1]))
         for key, value in data.items():
             if key in [ 'name', 'raw_state', 'state', "rx_latency", "tx_latency" ]:
