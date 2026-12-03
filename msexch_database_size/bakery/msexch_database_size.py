@@ -15,23 +15,33 @@
 # to the Free Software Foundation, Inc., 51 Franklin St,  Fifth Floor,
 # Boston, MA 02110-1301 USA.
 
+
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
 
-from .bakery_api.v1 import FileGenerator, OS, Plugin, register
+from pydantic import BaseModel
+
+from cmk.bakery.v2_unstable import BakeryPlugin, OS, Plugin, PluginConfig
 
 
-def get_msexch_database_size_files(conf: dict[str, Any]) -> FileGenerator:
-    # Legacy conf was True/None, new conf is {"deploy": "deploy"|"do_not_deploy"}
-    if isinstance(conf, dict):
-        if conf.get("deploy") != "deploy":
-            return
-    elif not conf:
+class MsexchDatabaseSizeConfig(BaseModel):
+    deploy: str
+
+
+def get_msexch_database_size_files(confm: MsexchDatabaseSizeConfig) -> Iterable[Plugin | PluginConfig]:
+
+    if confm.deploy != "deploy":
         return
-    yield Plugin(base_os=OS.WINDOWS, source=Path("msexch_database_size.ps1"))
+
+    yield Plugin(
+        base_os=OS.WINDOWS,
+        source=Path("msexch_database_size.ps1"),
+    )
 
 
-register.bakery_plugin(
+bakery_plugin_msexch_database_size = BakeryPlugin(
     name="msexch_database_size",
+    parameter_parser=MsexchDatabaseSizeConfig.model_validate,
+    default_parameters=None,
     files_function=get_msexch_database_size_files,
 )
