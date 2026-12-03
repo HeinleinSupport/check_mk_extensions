@@ -15,26 +15,32 @@
 # to the Free Software Foundation, Inc., 51 Franklin St,  Fifth Floor,
 # Boston, MA 02110-1301 USA.
 
-from pathlib import Path # type: ignore
-from typing import Any, Dict # type: ignore
 
-from cmk.base.plugins.bakery.bakery_api.v1 import (
-    FileGenerator,
-    OS,
-    Plugin,
-    register,
-)
+from collections.abc import Iterable
+from pathlib import Path
 
-def get_wireguard_files(conf: Dict[str, Any]) -> FileGenerator:
-    if isinstance(conf, bool):
-        conf = {"deploy": conf}
-    if conf.get("deploy"):
-        yield Plugin(
-            base_os=OS.LINUX,
-            source=Path("wireguard"),
-        )
+from pydantic import BaseModel
 
-register.bakery_plugin(
+from cmk.bakery.v2_unstable import BakeryPlugin, OS, Plugin, PluginConfig
+
+
+class WireguardConfig(BaseModel):
+    deploy: bool
+
+
+def get_wireguard_files(confm: WireguardConfig) -> Iterable[Plugin | PluginConfig]:
+    if not confm.deploy:
+        return
+
+    yield Plugin(
+        base_os=OS.LINUX,
+        source=Path("wireguard"),
+    )
+
+
+bakery_plugin_wireguard = BakeryPlugin(
     name="wireguard",
+    parameter_parser=WireguardConfig.model_validate,
+    default_parameters=None,
     files_function=get_wireguard_files,
 )
