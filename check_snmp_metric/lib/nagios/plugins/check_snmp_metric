@@ -74,6 +74,8 @@ res = exec_snmpget(snmpgetcmd)
 
 if res.returncode == 0:
     oid, v = res.stdout.strip().split(" ", 1)
+    if v[0] == '"' and v[-1] == '"':
+        v = v[1:-1]
     val = (float(v) / factor) + offset
     state = 0
     info = '%s is %0.2f %s' % (oid, val, unit)
