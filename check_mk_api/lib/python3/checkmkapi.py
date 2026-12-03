@@ -24,7 +24,7 @@ from collections.abc import Callable
 from pathlib import Path
 from requests.auth import HTTPBasicAuth
 
-__version__ = "6.4.1"
+__version__ = "6.4.2"
 
 RESTResultType = Tuple[Any, str, requests.Response]
 APIResultType = Tuple[Any, str]
@@ -97,7 +97,12 @@ class CMKRESTAPI():
         etag = resp.headers.get('ETag', '').strip('"')
         return data, etag, resp
 
-    def _get_url(self, uri: str, etag: str | None = None, data: Any = {}) -> RESTResultType:
+    def _get_url(
+            self,
+            uri: str,
+            etag: str | None = None,
+            data: Mapping[str, Any] = {},
+        ) -> RESTResultType:
         return self._check_response(
             self._session.get(
                 f"{self._api_url}/{uri}",
@@ -625,13 +630,19 @@ class CMKRESTAPI():
             filename, filecontent
         """
 
-        data, etag, resp = self._get_url(
-            "domain-types/agent/actions/download_by_host/invoke",
-            data={
+        headers = self._session.headers.copy()
+        headers["Accept"] = "application/octet-stream"
+
+        resp = self._session.get(
+            f"{self._api_url}/domain-types/agent/actions/download_by_host/invoke",
+            params={
                 "agent_type": "host_name",
                 "host_name": hostname,
                 "os_type": ostype,
-            })
+            },
+            headers=headers,
+            stream=True,
+        )
         if resp.status_code == 200:
             filename = resp.headers["content-disposition"].split("filename=")[1].strip('"')
             resp.raw.decode_content = True
