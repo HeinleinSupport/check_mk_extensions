@@ -7,7 +7,7 @@
 
 <table class="heading">
 <tr class="heading-text decor">
-<td class="title">&nbsp;<br><strong class="title">checkmkapi</strong> (version 6.1.0)</td>
+<td class="title">&nbsp;<br><strong class="title">checkmkapi</strong> (version 6.4.1)</td>
 <td class="extra"><a href=".">index</a><br><a href="checkmkapi.py">checkmkapi.py</a></td></tr></table>
     <p><span class="code">API-Wrapper&nbsp;for&nbsp;the&nbsp;CheckMK&nbsp;2.0&nbsp;REST&nbsp;API&nbsp;and&nbsp;the&nbsp;Multisite&nbsp;API&nbsp;(Views)</span></p>
 <p>
@@ -42,12 +42,12 @@
 <td class="section-title" colspan=3>&nbsp;<br><a name="CMKRESTAPI">class <strong>CMKRESTAPI</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
     
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
-<td class="decor title-decor" colspan=2><span class="code"><a href="#CMKRESTAPI">CMKRESTAPI</a>(site_url=None,&nbsp;api_user=None,&nbsp;api_secret=None)<br>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#CMKRESTAPI">CMKRESTAPI</a>(site_url:&nbsp;str&nbsp;|&nbsp;None&nbsp;=&nbsp;None,&nbsp;api_user:&nbsp;str&nbsp;|&nbsp;None&nbsp;=&nbsp;None,&nbsp;api_secret:&nbsp;str&nbsp;|&nbsp;None&nbsp;=&nbsp;None,&nbsp;verify_ssl:&nbsp;bool&nbsp;=&nbsp;True)<br>
 &nbsp;<br>
 <br>&nbsp;</span></td></tr>
 <tr><td>&nbsp;</td>
 <td class="singlecolumn">Methods defined here:<br>
-<dl><dt><a name="CMKRESTAPI-__init__"><strong>__init__</strong></a>(self, site_url=None, api_user=None, api_secret=None)</dt><dd><span class="code">Initialize&nbsp;a&nbsp;REST-API&nbsp;instance.&nbsp;URL,&nbsp;User&nbsp;and&nbsp;Secret&nbsp;can&nbsp;be&nbsp;automatically&nbsp;taken&nbsp;from&nbsp;local&nbsp;site&nbsp;if&nbsp;running&nbsp;as&nbsp;site&nbsp;user.<br>
+<dl><dt><a name="CMKRESTAPI-__init__"><strong>__init__</strong></a>(self, site_url: str | None = None, api_user: str | None = None, api_secret: str | None = None, verify_ssl: bool = True)</dt><dd><span class="code">Initialize&nbsp;a&nbsp;REST-API&nbsp;instance.&nbsp;URL,&nbsp;User&nbsp;and&nbsp;Secret&nbsp;can&nbsp;be&nbsp;automatically&nbsp;taken&nbsp;from&nbsp;local&nbsp;site&nbsp;if&nbsp;running&nbsp;as&nbsp;site&nbsp;user.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;site_url:&nbsp;the&nbsp;site&nbsp;URL<br>
@@ -57,7 +57,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;instance&nbsp;of&nbsp;<a href="#CMKRESTAPI">CMKRESTAPI</a></span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-acknowledge_host_problem"><strong>acknowledge_host_problem</strong></a>(self, hostname, comment, sticky=True, persistent=False, notify=False)</dt><dd><span class="code">Acknowledges&nbsp;host&nbsp;problem<br>
+<dl><dt><a name="CMKRESTAPI-acknowledge_host_problem"><strong>acknowledge_host_problem</strong></a>(self, hostname: str, comment: str, sticky: bool = True, persistent: bool = False, notify: bool = False) -&gt; Tuple[Any, str]</dt><dd><span class="code">Acknowledges&nbsp;host&nbsp;problem<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;name&nbsp;of&nbsp;host<br>
@@ -67,7 +67,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;usually&nbsp;empty</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-acknowledge_service_problem"><strong>acknowledge_service_problem</strong></a>(self, hostname, service, comment, sticky=True, persistent=False, notify=False)</dt><dd><span class="code">Acknowledges&nbsp;service&nbsp;problem<br>
+<dl><dt><a name="CMKRESTAPI-acknowledge_service_problem"><strong>acknowledge_service_problem</strong></a>(self, hostname: str, service: str, comment: str, sticky: bool = True, persistent: bool = False, notify: bool = False) -&gt; Tuple[Any, str]</dt><dd><span class="code">Acknowledges&nbsp;service&nbsp;problem<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;name&nbsp;of&nbsp;host<br>
@@ -78,7 +78,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;usually&nbsp;empty</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-activate"><strong>activate</strong></a>(self, sites=[], force_foreign_changes=False)</dt><dd><span class="code">Activates&nbsp;pending&nbsp;changes<br>
+<dl><dt><a name="CMKRESTAPI-activate"><strong>activate</strong></a>(self, sites: List[str] = [], force_foreign_changes: bool = False) -&gt; Tuple[Any, str]</dt><dd><span class="code">Activates&nbsp;pending&nbsp;changes<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;sites:&nbsp;On&nbsp;which&nbsp;sites&nbsp;the&nbsp;configuration&nbsp;shall&nbsp;be&nbsp;activated.&nbsp;An&nbsp;empty&nbsp;list&nbsp;means&nbsp;all&nbsp;sites&nbsp;which&nbsp;have&nbsp;pending&nbsp;changes.<br>
@@ -86,7 +86,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;usually&nbsp;both&nbsp;empty</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-add_host"><strong>add_host</strong></a>(self, hostname, folder, attributes={})</dt><dd><span class="code">Adds&nbsp;a&nbsp;host&nbsp;to&nbsp;a&nbsp;folder&nbsp;in&nbsp;the&nbsp;CheckMK&nbsp;configuration.<br>
+<dl><dt><a name="CMKRESTAPI-add_host"><strong>add_host</strong></a>(self, hostname: str, folder: str, attributes={}) -&gt; Tuple[Any, str]</dt><dd><span class="code">Adds&nbsp;a&nbsp;host&nbsp;to&nbsp;a&nbsp;folder&nbsp;in&nbsp;the&nbsp;CheckMK&nbsp;configuration.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;unique&nbsp;name&nbsp;for&nbsp;the&nbsp;new&nbsp;host<br>
@@ -97,19 +97,19 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;host's&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-bake_agents"><strong>bake_agents</strong></a>(self)</dt><dd><span class="code">Bakes&nbsp;agent&nbsp;packages<br>
+<dl><dt><a name="CMKRESTAPI-bake_agents"><strong>bake_agents</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Bakes&nbsp;agent&nbsp;packages<br>
 &nbsp;<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;usually&nbsp;both&nbsp;empty</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-bake_sign_agents"><strong>bake_sign_agents</strong></a>(self, key_id: int, passphrase: str) -&gt; Tuple[Dict[str, Any], str]</dt><dd><span class="code">Bakes&nbsp;and&nbsp;signs&nbsp;agent&nbsp;packages<br>
+<dl><dt><a name="CMKRESTAPI-bake_sign_agents"><strong>bake_sign_agents</strong></a>(self, key_id: int, passphrase: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Bakes&nbsp;and&nbsp;signs&nbsp;agent&nbsp;packages<br>
 &nbsp;<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;A&nbsp;tuple:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;dict&nbsp;with&nbsp;keys&nbsp;'links',&nbsp;'resultType',&nbsp;and&nbsp;'result'&nbsp;(which&nbsp;itself&nbsp;is&nbsp;a&nbsp;nested&nbsp;dict)<br>
 &nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;a&nbsp;string&nbsp;(job&nbsp;ID&nbsp;or&nbsp;transaction&nbsp;hash)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-bulk_create_host_groups"><strong>bulk_create_host_groups</strong></a>(self, entries={})</dt><dd><span class="code">Bulk&nbsp;create&nbsp;host&nbsp;groups<br>
+<dl><dt><a name="CMKRESTAPI-bulk_create_host_groups"><strong>bulk_create_host_groups</strong></a>(self, entries: Mapping[str, str] = {}) -&gt; Tuple[Any, str]</dt><dd><span class="code">Bulk&nbsp;create&nbsp;host&nbsp;groups<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;entries:&nbsp;Mapping&nbsp;of&nbsp;host&nbsp;group&nbsp;name&nbsp;to&nbsp;alias&nbsp;(title)<br>
@@ -117,7 +117,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;(list&nbsp;of&nbsp;host&nbsp;groups,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-bulk_delete_host_groups"><strong>bulk_delete_host_groups</strong></a>(self, entries=[])</dt><dd><span class="code">Bulk&nbsp;delete&nbsp;host&nbsp;groups<br>
+<dl><dt><a name="CMKRESTAPI-bulk_delete_host_groups"><strong>bulk_delete_host_groups</strong></a>(self, entries: List[str] = []) -&gt; Tuple[Any, str]</dt><dd><span class="code">Bulk&nbsp;delete&nbsp;host&nbsp;groups<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;entries:&nbsp;list&nbsp;of&nbsp;host&nbsp;group&nbsp;names<br>
@@ -125,7 +125,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;None</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-bulk_edit_host_groups"><strong>bulk_edit_host_groups</strong></a>(self, entries={})</dt><dd><span class="code">Bulk&nbsp;update&nbsp;host&nbsp;groups&nbsp;(change&nbsp;alias)<br>
+<dl><dt><a name="CMKRESTAPI-bulk_edit_host_groups"><strong>bulk_edit_host_groups</strong></a>(self, entries: Mapping[str, str] = {}) -&gt; Tuple[Any, str]</dt><dd><span class="code">Bulk&nbsp;update&nbsp;host&nbsp;groups&nbsp;(change&nbsp;alias)<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;entries:&nbsp;Mapping&nbsp;of&nbsp;host&nbsp;group&nbsp;name&nbsp;to&nbsp;alias&nbsp;(title)<br>
@@ -133,7 +133,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;(list&nbsp;of&nbsp;host&nbsp;groups,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_aux_tag"><strong>create_aux_tag</strong></a>(self, name, title, topic, help=None)</dt><dd><span class="code">Create&nbsp;an&nbsp;auxiliary&nbsp;tag<br>
+<dl><dt><a name="CMKRESTAPI-create_aux_tag"><strong>create_aux_tag</strong></a>(self, name: str, title: str, topic: str, help: str | None = None) -&gt; Tuple[Any, str]</dt><dd><span class="code">Create&nbsp;an&nbsp;auxiliary&nbsp;tag<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;A&nbsp;unique&nbsp;name&nbsp;for&nbsp;the&nbsp;auxliary&nbsp;tag.<br>
@@ -144,7 +144,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(auxtag,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_contactgroup"><strong>create_contactgroup</strong></a>(self, name, alias)</dt><dd><span class="code">Create&nbsp;a&nbsp;contact&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-create_contactgroup"><strong>create_contactgroup</strong></a>(self, name: str, alias: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Create&nbsp;a&nbsp;contact&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;A&nbsp;unique&nbsp;name&nbsp;for&nbsp;the&nbsp;contact&nbsp;group.<br>
@@ -153,7 +153,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;contact&nbsp;group&nbsp;<a href="builtins.html#object">object</a>&nbsp;and&nbsp;eTag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_folder"><strong>create_folder</strong></a>(self, title, parent, name=None, attributes={})</dt><dd><span class="code">Adds&nbsp;a&nbsp;folder&nbsp;to&nbsp;a&nbsp;parent&nbsp;folder.<br>
+<dl><dt><a name="CMKRESTAPI-create_folder"><strong>create_folder</strong></a>(self, title: str, parent: str, name: str | None = None, attributes={}) -&gt; Tuple[Any, str]</dt><dd><span class="code">Adds&nbsp;a&nbsp;folder&nbsp;to&nbsp;a&nbsp;parent&nbsp;folder.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;title:&nbsp;The&nbsp;folder&nbsp;title&nbsp;as&nbsp;displayed&nbsp;in&nbsp;the&nbsp;user&nbsp;interface.<br>
@@ -165,7 +165,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;folder's&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_host_group"><strong>create_host_group</strong></a>(self, name, title)</dt><dd><span class="code">Create&nbsp;host&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-create_host_group"><strong>create_host_group</strong></a>(self, name: str, title: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Create&nbsp;host&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;internal&nbsp;name&nbsp;of&nbsp;host&nbsp;group<br>
@@ -174,7 +174,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(host&nbsp;group,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_host_tag_group"><strong>create_host_tag_group</strong></a>(self, name, title, tags, topic=None, help=None)</dt><dd><span class="code">Create&nbsp;a&nbsp;host&nbsp;tag&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-create_host_tag_group"><strong>create_host_tag_group</strong></a>(self, name: str, title: str, tags: List[Mapping[str, str]], topic: str | None = None, help: str | None = None) -&gt; Tuple[Any, str]</dt><dd><span class="code">Create&nbsp;a&nbsp;host&nbsp;tag&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;A&nbsp;unique&nbsp;name&nbsp;for&nbsp;the&nbsp;host&nbsp;tag&nbsp;group.<br>
@@ -186,7 +186,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(taggroup,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_notification_rule"><strong>create_notification_rule</strong></a>(self, rule_config)</dt><dd><span class="code">Create&nbsp;a&nbsp;notification&nbsp;rule<br>
+<dl><dt><a name="CMKRESTAPI-create_notification_rule"><strong>create_notification_rule</strong></a>(self, rule_config: Mapping[str, Any]) -&gt; Tuple[Any, str]</dt><dd><span class="code">Create&nbsp;a&nbsp;notification&nbsp;rule<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;rule_config:&nbsp;the&nbsp;configuration&nbsp;of&nbsp;the&nbsp;rule&nbsp;as&nbsp;described&nbsp;in&nbsp;the&nbsp;API&nbsp;documentation<br>
@@ -194,11 +194,11 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(rule,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_password"><strong>create_password</strong></a>(self, name, title, password, comment='', documentation_url='', editable_by=None, shared=[])</dt></dl>
+<dl><dt><a name="CMKRESTAPI-create_password"><strong>create_password</strong></a>(self, name: str, title: str, password: str, comment: str = '', documentation_url: str = '', editable_by: str = '', shared: List[str] = []) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_role"><strong>create_role</strong></a>(self, role_id, new_role_id, new_alias)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-create_role"><strong>create_role</strong></a>(self, role_id: str, new_role_id: str, new_alias: str) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_rule"><strong>create_rule</strong></a>(self, ruleset_name, folder, value_raw, conditions={}, properties={})</dt><dd><span class="code">Creates&nbsp;a&nbsp;rule<br>
+<dl><dt><a name="CMKRESTAPI-create_rule"><strong>create_rule</strong></a>(self, ruleset_name: str, folder: str, value_raw: str, conditions={}, properties={}) -&gt; Tuple[Any, str]</dt><dd><span class="code">Creates&nbsp;a&nbsp;rule<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;ruleset_name<br>
@@ -211,7 +211,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;rule<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_site_connection"><strong>create_site_connection</strong></a>(self, site_config)</dt><dd><span class="code">Create&nbsp;a&nbsp;site&nbsp;connection<br>
+<dl><dt><a name="CMKRESTAPI-create_site_connection"><strong>create_site_connection</strong></a>(self, site_config: Mapping[str, Any]) -&gt; Tuple[Any, str]</dt><dd><span class="code">Create&nbsp;a&nbsp;site&nbsp;connection<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;site_config:&nbsp;Dictionary&nbsp;with&nbsp;the&nbsp;site's&nbsp;configuration<br>
@@ -219,7 +219,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(site,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_timeperiod"><strong>create_timeperiod</strong></a>(self, name, alias, active_time_ranges, exceptions=[], exclude=[])</dt><dd><span class="code">Create&nbsp;a&nbsp;time&nbsp;period<br>
+<dl><dt><a name="CMKRESTAPI-create_timeperiod"><strong>create_timeperiod</strong></a>(self, name: str, alias: str, active_time_ranges: List[Mapping[str, Union[str, List[Mapping[str, str]]]]], exceptions: List[Mapping[str, Union[str, List[Mapping[str, str]]]]] = [], exclude: List[str] = []) -&gt; Tuple[Any, str]</dt><dd><span class="code">Create&nbsp;a&nbsp;time&nbsp;period<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;A&nbsp;unique&nbsp;name&nbsp;for&nbsp;the&nbsp;time&nbsp;period.<br>
@@ -231,7 +231,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Nothing</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-create_user"><strong>create_user</strong></a>(self, username, fullname, args)</dt><dd><span class="code">Creates&nbsp;a&nbsp;new&nbsp;user<br>
+<dl><dt><a name="CMKRESTAPI-create_user"><strong>create_user</strong></a>(self, username: str, fullname: str, args: Mapping[str, str]) -&gt; Tuple[Any, str]</dt><dd><span class="code">Creates&nbsp;a&nbsp;new&nbsp;user<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;username:&nbsp;A&nbsp;unique&nbsp;username&nbsp;for&nbsp;the&nbsp;user<br>
@@ -241,7 +241,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;new&nbsp;user&nbsp;<a href="builtins.html#object">object</a>&nbsp;and&nbsp;eTag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_aux_tag"><strong>delete_aux_tag</strong></a>(self, name)</dt><dd><span class="code">Delete&nbsp;an&nbsp;auxiliary&nbsp;tag<br>
+<dl><dt><a name="CMKRESTAPI-delete_aux_tag"><strong>delete_aux_tag</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;an&nbsp;auxiliary&nbsp;tag<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;auxiliary&nbsp;tag<br>
@@ -249,12 +249,12 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Nothing</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_contactgroup"><strong>delete_contactgroup</strong></a>(self, name)</dt><dd><span class="code">Delete&nbsp;the&nbsp;contact&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-delete_contactgroup"><strong>delete_contactgroup</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;the&nbsp;contact&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;The&nbsp;name&nbsp;of&nbsp;the&nbsp;contact&nbsp;group.</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_folder"><strong>delete_folder</strong></a>(self, folder)</dt><dd><span class="code">Delete&nbsp;a&nbsp;folder<br>
+<dl><dt><a name="CMKRESTAPI-delete_folder"><strong>delete_folder</strong></a>(self, folder: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;a&nbsp;folder<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;folder:&nbsp;Folder&nbsp;path<br>
@@ -262,7 +262,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;({},&nbsp;'')</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_host"><strong>delete_host</strong></a>(self, hostname)</dt><dd><span class="code">Deletes&nbsp;a&nbsp;host&nbsp;from&nbsp;the&nbsp;CheckMK&nbsp;configuration.<br>
+<dl><dt><a name="CMKRESTAPI-delete_host"><strong>delete_host</strong></a>(self, hostname: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Deletes&nbsp;a&nbsp;host&nbsp;from&nbsp;the&nbsp;CheckMK&nbsp;configuration.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;name&nbsp;of&nbsp;the&nbsp;host<br>
@@ -272,7 +272,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;host's&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_host_group"><strong>delete_host_group</strong></a>(self, name)</dt><dd><span class="code">Delete&nbsp;a&nbsp;host&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-delete_host_group"><strong>delete_host_group</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;a&nbsp;host&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;internal&nbsp;name&nbsp;of&nbsp;host&nbsp;group<br>
@@ -280,7 +280,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;None</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_host_tag_group"><strong>delete_host_tag_group</strong></a>(self, name)</dt><dd><span class="code">Delete&nbsp;a&nbsp;host&nbsp;tag&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-delete_host_tag_group"><strong>delete_host_tag_group</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;a&nbsp;host&nbsp;tag&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;host&nbsp;tag&nbsp;group<br>
@@ -288,7 +288,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Nothing</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_notification_rule"><strong>delete_notification_rule</strong></a>(self, rule_id)</dt><dd><span class="code">Delete&nbsp;a&nbsp;notification&nbsp;rule<br>
+<dl><dt><a name="CMKRESTAPI-delete_notification_rule"><strong>delete_notification_rule</strong></a>(self, rule_id: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;a&nbsp;notification&nbsp;rule<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;rule_id:&nbsp;UUID&nbsp;of&nbsp;the&nbsp;notification&nbsp;rule<br>
@@ -296,16 +296,16 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Nothing</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_password"><strong>delete_password</strong></a>(self, name)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-delete_password"><strong>delete_password</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_role"><strong>delete_role</strong></a>(self, role_id)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-delete_role"><strong>delete_role</strong></a>(self, role_id: str) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_rule"><strong>delete_rule</strong></a>(self, rule_id)</dt><dd><span class="code">Delete&nbsp;a&nbsp;rule<br>
+<dl><dt><a name="CMKRESTAPI-delete_rule"><strong>delete_rule</strong></a>(self, rule_id: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;a&nbsp;rule<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;rule_id:&nbsp;The&nbsp;ID&nbsp;of&nbsp;the&nbsp;rule.</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_site_connection"><strong>delete_site_connection</strong></a>(self, site_id)</dt><dd><span class="code">Delete&nbsp;a&nbsp;site&nbsp;connection<br>
+<dl><dt><a name="CMKRESTAPI-delete_site_connection"><strong>delete_site_connection</strong></a>(self, site_id: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;a&nbsp;site&nbsp;connection<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;site_id:&nbsp;The&nbsp;site&nbsp;ID<br>
@@ -313,7 +313,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Nothing</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_timeperiod"><strong>delete_timeperiod</strong></a>(self, name, etag)</dt><dd><span class="code">Delete&nbsp;a&nbsp;time&nbsp;period<br>
+<dl><dt><a name="CMKRESTAPI-delete_timeperiod"><strong>delete_timeperiod</strong></a>(self, name: str, etag: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;a&nbsp;time&nbsp;period<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;time&nbsp;period<br>
@@ -322,7 +322,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Nothing</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-delete_user"><strong>delete_user</strong></a>(self, username)</dt><dd><span class="code">Delete&nbsp;a&nbsp;user<br>
+<dl><dt><a name="CMKRESTAPI-delete_user"><strong>delete_user</strong></a>(self, username: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Delete&nbsp;a&nbsp;user<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;username:&nbsp;The&nbsp;name&nbsp;of&nbsp;the&nbsp;user&nbsp;to&nbsp;delete<br>
@@ -330,7 +330,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;Nothing</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-disc_host"><strong>disc_host</strong></a>(self, hostname, mode='new')</dt><dd><span class="code">Discovers&nbsp;services&nbsp;on&nbsp;a&nbsp;host.<br>
+<dl><dt><a name="CMKRESTAPI-disc_host"><strong>disc_host</strong></a>(self, hostname: str, mode: str = 'new') -&gt; Tuple[Any, str]</dt><dd><span class="code">Discovers&nbsp;services&nbsp;on&nbsp;a&nbsp;host.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;name&nbsp;of&nbsp;the&nbsp;host<br>
@@ -340,7 +340,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;discovery&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-download_agent"><strong>download_agent</strong></a>(self, hostname, ostype)</dt><dd><span class="code">Download&nbsp;agent&nbsp;package&nbsp;for&nbsp;a&nbsp;host<br>
+<dl><dt><a name="CMKRESTAPI-download_agent"><strong>download_agent</strong></a>(self, hostname: str, ostype: str) -&gt; Tuple[str, Any]</dt><dd><span class="code">Download&nbsp;agent&nbsp;package&nbsp;for&nbsp;a&nbsp;host<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;name&nbsp;of&nbsp;the&nbsp;host<br>
@@ -349,7 +349,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;filename,&nbsp;filecontent</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_aux_tag"><strong>edit_aux_tag</strong></a>(self, name, title=None, topic=None, help=None)</dt><dd><span class="code">Update&nbsp;an&nbsp;auxiliary&nbsp;tag<br>
+<dl><dt><a name="CMKRESTAPI-edit_aux_tag"><strong>edit_aux_tag</strong></a>(self, name: str, title: str | None = None, topic: str | None = None, help: str | None = None) -&gt; Tuple[Any, str]</dt><dd><span class="code">Update&nbsp;an&nbsp;auxiliary&nbsp;tag<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;auxiliary&nbsp;tag<br>
@@ -361,7 +361,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;auxiliary&nbsp;tag<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_contactgroup"><strong>edit_contactgroup</strong></a>(self, name, alias, etag='*')</dt><dd><span class="code">Change&nbsp;the&nbsp;contact&nbsp;group's&nbsp;alias<br>
+<dl><dt><a name="CMKRESTAPI-edit_contactgroup"><strong>edit_contactgroup</strong></a>(self, name: str, alias: str, etag: str = '*') -&gt; Tuple[Any, str]</dt><dd><span class="code">Change&nbsp;the&nbsp;contact&nbsp;group's&nbsp;alias<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;The&nbsp;name&nbsp;of&nbsp;the&nbsp;contact&nbsp;group.<br>
@@ -371,7 +371,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;contact&nbsp;group&nbsp;<a href="builtins.html#object">object</a>&nbsp;and&nbsp;eTag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_folder"><strong>edit_folder</strong></a>(self, folder, etag=None, title=None, attributes={}, update_attr={}, remove_attr=[])</dt><dd><span class="code">Edit&nbsp;a&nbsp;folder<br>
+<dl><dt><a name="CMKRESTAPI-edit_folder"><strong>edit_folder</strong></a>(self, folder: str, etag: str | None = None, title: str | None = None, attributes={}, update_attr={}, remove_attr=[]) -&gt; Tuple[Any, str]</dt><dd><span class="code">Edit&nbsp;a&nbsp;folder<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;folder:&nbsp;The&nbsp;path&nbsp;of&nbsp;the&nbsp;folder&nbsp;being&nbsp;requested.<br>
@@ -388,7 +388,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;folder's&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_host"><strong>edit_host</strong></a>(self, hostname, etag=None, set_attr={}, update_attr={}, unset_attr=[])</dt><dd><span class="code">Edit&nbsp;a&nbsp;host&nbsp;in&nbsp;the&nbsp;CheckMK&nbsp;configuration.<br>
+<dl><dt><a name="CMKRESTAPI-edit_host"><strong>edit_host</strong></a>(self, hostname: str, etag: str | None = None, set_attr={}, update_attr={}, unset_attr=[]) -&gt; Tuple[Any, str]</dt><dd><span class="code">Edit&nbsp;a&nbsp;host&nbsp;in&nbsp;the&nbsp;CheckMK&nbsp;configuration.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;name&nbsp;of&nbsp;the&nbsp;host<br>
@@ -404,7 +404,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;host's&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_host_group"><strong>edit_host_group</strong></a>(self, name, title, etag='*')</dt><dd><span class="code">Update&nbsp;a&nbsp;host&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-edit_host_group"><strong>edit_host_group</strong></a>(self, name: str, title: str, etag: str = '*') -&gt; Tuple[Any, str]</dt><dd><span class="code">Update&nbsp;a&nbsp;host&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;internal&nbsp;name&nbsp;of&nbsp;host&nbsp;group<br>
@@ -413,7 +413,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(host&nbsp;group,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_host_tag_group"><strong>edit_host_tag_group</strong></a>(self, name, etag, title=None, topic=None, help=None, tags=[], repair=False)</dt><dd><span class="code">Update&nbsp;a&nbsp;host&nbsp;tag&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-edit_host_tag_group"><strong>edit_host_tag_group</strong></a>(self, name: str, etag: str, title: str | None = None, topic: str | None = None, help: str | None = None, tags: List[Mapping[str, str]] = [], repair: bool = False) -&gt; Tuple[Any, str]</dt><dd><span class="code">Update&nbsp;a&nbsp;host&nbsp;tag&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;host&nbsp;tag&nbsp;group<br>
@@ -427,7 +427,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;host&nbsp;tag&nbsp;group<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_notification_rule"><strong>edit_notification_rule</strong></a>(self, rule_id, rule_config)</dt><dd><span class="code">Replace&nbsp;a&nbsp;notification&nbsp;rule<br>
+<dl><dt><a name="CMKRESTAPI-edit_notification_rule"><strong>edit_notification_rule</strong></a>(self, rule_id: str, rule_config: Mapping[str, Any]) -&gt; Tuple[Any, str]</dt><dd><span class="code">Replace&nbsp;a&nbsp;notification&nbsp;rule<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;rule_id:&nbsp;UUID&nbsp;of&nbsp;the&nbsp;notification&nbsp;rule<br>
@@ -437,15 +437,15 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;notification&nbsp;rule<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_password"><strong>edit_password</strong></a>(self, name, etag, title=None, comment=None, documentation_url=None, password=None, editable_by=None, shared=None)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-edit_password"><strong>edit_password</strong></a>(self, name: str, etag: str, title: str = '', comment: str = '', documentation_url: str = '', password: str = '', editable_by: str = '', shared: List[str] = []) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_role"><strong>edit_role</strong></a>(self, role_id, new_role_id=None, new_alias=None, new_basedon=None, new_permissions={})</dt></dl>
+<dl><dt><a name="CMKRESTAPI-edit_role"><strong>edit_role</strong></a>(self, role_id: str, new_role_id: str | None = None, new_alias: str | None = None, new_basedon: str | None = None, new_permissions: Mapping[str, str] = {}) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_rule"><strong>edit_rule</strong></a>(self, rule_id, etag, value_raw, conditions={}, properties={})</dt></dl>
+<dl><dt><a name="CMKRESTAPI-edit_rule"><strong>edit_rule</strong></a>(self, rule_id: str, etag: str, value_raw: str, conditions={}, properties={}) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_site_connection"><strong>edit_site_connection</strong></a>(self, site_id, site_config)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-edit_site_connection"><strong>edit_site_connection</strong></a>(self, site_id: str, site_config: Mapping[str, Any]) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_timeperiod"><strong>edit_timeperiod</strong></a>(self, name, etag, alias=None, active_time_ranges=[], exceptions=[], exclude=[])</dt><dd><span class="code">Update&nbsp;a&nbsp;time&nbsp;period<br>
+<dl><dt><a name="CMKRESTAPI-edit_timeperiod"><strong>edit_timeperiod</strong></a>(self, name: str, etag: str, alias: str | None = None, active_time_ranges: List[Mapping[str, Union[str, List[Mapping[str, str]]]]] = [], exceptions: List[Mapping[str, Union[str, List[Mapping[str, str]]]]] = [], exclude: List[str] = []) -&gt; Tuple[Any, str]</dt><dd><span class="code">Update&nbsp;a&nbsp;time&nbsp;period<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;time&nbsp;period<br>
@@ -457,7 +457,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;edited&nbsp;timeperiod</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-edit_user"><strong>edit_user</strong></a>(self, username, etag=None, args=None)</dt><dd><span class="code">Edit&nbsp;a&nbsp;user<br>
+<dl><dt><a name="CMKRESTAPI-edit_user"><strong>edit_user</strong></a>(self, username: str, etag: str | None = None, args: Optional[Mapping[str, str]] = None) -&gt; Tuple[Any, str]</dt><dd><span class="code">Edit&nbsp;a&nbsp;user<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;username:&nbsp;The&nbsp;name&nbsp;of&nbsp;the&nbsp;user&nbsp;to&nbsp;edit<br>
@@ -467,12 +467,12 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;the&nbsp;user&nbsp;<a href="builtins.html#object">object</a>&nbsp;and&nbsp;eTag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_all_contactgroups"><strong>get_all_contactgroups</strong></a>(self)</dt><dd><span class="code">Get&nbsp;all&nbsp;contact&nbsp;groups<br>
+<dl><dt><a name="CMKRESTAPI-get_all_contactgroups"><strong>get_all_contactgroups</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Get&nbsp;all&nbsp;contact&nbsp;groups<br>
 &nbsp;<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;contact&nbsp;group&nbsp;objects&nbsp;and&nbsp;eTag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_all_folders"><strong>get_all_folders</strong></a>(self, parent='/', recursive=False, show_hosts=False)</dt><dd><span class="code">Gets&nbsp;a&nbsp;folder&nbsp;subtree<br>
+<dl><dt><a name="CMKRESTAPI-get_all_folders"><strong>get_all_folders</strong></a>(self, parent: str = '/', recursive: bool = False, show_hosts: bool = False) -&gt; Tuple[Any, str]</dt><dd><span class="code">Gets&nbsp;a&nbsp;folder&nbsp;subtree<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;parent:&nbsp;Show&nbsp;all&nbsp;sub-folders&nbsp;of&nbsp;this&nbsp;folder.&nbsp;The&nbsp;default&nbsp;is&nbsp;the&nbsp;root-folder.<br>
@@ -484,7 +484,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;list&nbsp;of&nbsp;folders<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_all_host_groups"><strong>get_all_host_groups</strong></a>(self)</dt><dd><span class="code">Show&nbsp;all&nbsp;host&nbsp;groups<br>
+<dl><dt><a name="CMKRESTAPI-get_all_host_groups"><strong>get_all_host_groups</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;all&nbsp;host&nbsp;groups<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;None<br>
@@ -493,7 +493,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;list&nbsp;of&nbsp;host&nbsp;groups<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_all_hosts"><strong>get_all_hosts</strong></a>(self, effective_attr=False, attributes=True)</dt><dd><span class="code">Gets&nbsp;all&nbsp;hosts&nbsp;from&nbsp;the&nbsp;CheckMK&nbsp;configuration.<br>
+<dl><dt><a name="CMKRESTAPI-get_all_hosts"><strong>get_all_hosts</strong></a>(self, effective_attr: bool = False, attributes: bool = True) -&gt; Tuple[Mapping[str, Any], Mapping[str, Any]]</dt><dd><span class="code">Gets&nbsp;all&nbsp;hosts&nbsp;from&nbsp;the&nbsp;CheckMK&nbsp;configuration.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;effective_attr:&nbsp;Show&nbsp;all&nbsp;effective&nbsp;attributes,&nbsp;which&nbsp;affect&nbsp;this&nbsp;host,&nbsp;not&nbsp;just&nbsp;the&nbsp;attributes&nbsp;which&nbsp;were&nbsp;set&nbsp;on&nbsp;this&nbsp;host&nbsp;specifically.&nbsp;This&nbsp;includes&nbsp;all&nbsp;attributes&nbsp;of&nbsp;all&nbsp;of&nbsp;this&nbsp;host's&nbsp;parent&nbsp;folders.<br>
@@ -502,7 +502,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hosts:&nbsp;Dictionary&nbsp;of&nbsp;host&nbsp;data&nbsp;or&nbsp;dict&nbsp;of&nbsp;hostname&nbsp;-&gt;&nbsp;URL&nbsp;depending&nbsp;on&nbsp;aatributes&nbsp;parameter</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_all_notification_rules"><strong>get_all_notification_rules</strong></a>(self)</dt><dd><span class="code">Show&nbsp;all&nbsp;notification&nbsp;rules<br>
+<dl><dt><a name="CMKRESTAPI-get_all_notification_rules"><strong>get_all_notification_rules</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;all&nbsp;notification&nbsp;rules<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;None<br>
@@ -511,13 +511,13 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;list&nbsp;of&nbsp;notification&nbsp;rules<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_all_passwords"><strong>get_all_passwords</strong></a>(self)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-get_all_passwords"><strong>get_all_passwords</strong></a>(self) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_all_roles"><strong>get_all_roles</strong></a>(self)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-get_all_roles"><strong>get_all_roles</strong></a>(self) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_all_site_connections"><strong>get_all_site_connections</strong></a>(self)</dt><dd><span class="code">Returns&nbsp;all&nbsp;sites</span></dd></dl>
+<dl><dt><a name="CMKRESTAPI-get_all_site_connections"><strong>get_all_site_connections</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Returns&nbsp;all&nbsp;sites</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_aux_tag"><strong>get_aux_tag</strong></a>(self, name)</dt><dd><span class="code">Show&nbsp;an&nbsp;auxiliary&nbsp;tag<br>
+<dl><dt><a name="CMKRESTAPI-get_aux_tag"><strong>get_aux_tag</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;an&nbsp;auxiliary&nbsp;tag<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;auxiliary&nbsp;tag<br>
@@ -526,7 +526,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;auxiliary&nbsp;tag<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_aux_tags"><strong>get_aux_tags</strong></a>(self)</dt><dd><span class="code">Show&nbsp;all&nbsp;auxiliary&nbsp;tags<br>
+<dl><dt><a name="CMKRESTAPI-get_aux_tags"><strong>get_aux_tags</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;all&nbsp;auxiliary&nbsp;tags<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;None<br>
@@ -535,7 +535,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;list&nbsp;of&nbsp;auxiliary&nbsp;tags<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_contactgroup"><strong>get_contactgroup</strong></a>(self, name)</dt><dd><span class="code">Get&nbsp;a&nbsp;contact&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-get_contactgroup"><strong>get_contactgroup</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Get&nbsp;a&nbsp;contact&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;The&nbsp;name&nbsp;of&nbsp;the&nbsp;contact&nbsp;group.<br>
@@ -543,7 +543,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;contact&nbsp;group&nbsp;<a href="builtins.html#object">object</a>&nbsp;and&nbsp;eTag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_folder"><strong>get_folder</strong></a>(self, folder, show_hosts=False)</dt><dd><span class="code">Gets&nbsp;a&nbsp;single&nbsp;folder<br>
+<dl><dt><a name="CMKRESTAPI-get_folder"><strong>get_folder</strong></a>(self, folder: str, show_hosts: bool = False) -&gt; Tuple[Any, str]</dt><dd><span class="code">Gets&nbsp;a&nbsp;single&nbsp;folder<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;folder:&nbsp;The&nbsp;path&nbsp;of&nbsp;the&nbsp;folder&nbsp;being&nbsp;requested.<br>
@@ -554,7 +554,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;folder's&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_host"><strong>get_host</strong></a>(self, hostname, effective_attr=False)</dt><dd><span class="code">Gets&nbsp;host&nbsp;configuration&nbsp;including&nbsp;eTag&nbsp;value.<br>
+<dl><dt><a name="CMKRESTAPI-get_host"><strong>get_host</strong></a>(self, hostname: str, effective_attr: bool = False) -&gt; Tuple[Any, str]</dt><dd><span class="code">Gets&nbsp;host&nbsp;configuration&nbsp;including&nbsp;eTag&nbsp;value.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;&nbsp;A&nbsp;hostname<br>
@@ -565,7 +565,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;host's&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_host_group"><strong>get_host_group</strong></a>(self, name)</dt><dd><span class="code">Show&nbsp;a&nbsp;host&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-get_host_group"><strong>get_host_group</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;a&nbsp;host&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;internal&nbsp;name&nbsp;of&nbsp;host&nbsp;group<br>
@@ -573,7 +573,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(host&nbsp;group,&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_host_status"><strong>get_host_status</strong></a>(self, sites=[], query='', columns=[])</dt><dd><span class="code">Get&nbsp;host&nbsp;status<br>
+<dl><dt><a name="CMKRESTAPI-get_host_status"><strong>get_host_status</strong></a>(self, sites: List[str] = [], query: Mapping[str, Any] = {}, columns: List[str] = []) -&gt; Tuple[Any, str]</dt><dd><span class="code">Get&nbsp;host&nbsp;status<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;sites:&nbsp;Restrict&nbsp;the&nbsp;query&nbsp;to&nbsp;this&nbsp;particular&nbsp;site.<br>
@@ -583,7 +583,7 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(list&nbsp;of&nbsp;dicts&nbsp;in&nbsp;"value",&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_host_tag_group"><strong>get_host_tag_group</strong></a>(self, name)</dt><dd><span class="code">Show&nbsp;a&nbsp;host&nbsp;tag&nbsp;group<br>
+<dl><dt><a name="CMKRESTAPI-get_host_tag_group"><strong>get_host_tag_group</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;a&nbsp;host&nbsp;tag&nbsp;group<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;host&nbsp;tag&nbsp;group<br>
@@ -592,7 +592,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;host&nbsp;tag&nbsp;group<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_host_tag_groups"><strong>get_host_tag_groups</strong></a>(self)</dt><dd><span class="code">Show&nbsp;all&nbsp;host&nbsp;tag&nbsp;groups<br>
+<dl><dt><a name="CMKRESTAPI-get_host_tag_groups"><strong>get_host_tag_groups</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;all&nbsp;host&nbsp;tag&nbsp;groups<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;None<br>
@@ -601,7 +601,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;list&nbsp;of&nbsp;host&nbsp;tag&nbsp;groups<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_notification_rule"><strong>get_notification_rule</strong></a>(self, rule_id)</dt><dd><span class="code">Show&nbsp;a&nbsp;notification&nbsp;rule<br>
+<dl><dt><a name="CMKRESTAPI-get_notification_rule"><strong>get_notification_rule</strong></a>(self, rule_id: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;a&nbsp;notification&nbsp;rule<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;rule_id:&nbsp;UUID&nbsp;of&nbsp;the&nbsp;notification&nbsp;rule<br>
@@ -610,11 +610,11 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;notification&nbsp;rule<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_password"><strong>get_password</strong></a>(self, name)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-get_password"><strong>get_password</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_role"><strong>get_role</strong></a>(self, role_id)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-get_role"><strong>get_role</strong></a>(self, role_id: str) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_rules"><strong>get_rules</strong></a>(self, ruleset_name)</dt><dd><span class="code">Gets&nbsp;rules&nbsp;from&nbsp;ruleset&nbsp;by&nbsp;name<br>
+<dl><dt><a name="CMKRESTAPI-get_rules"><strong>get_rules</strong></a>(self, ruleset_name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Gets&nbsp;rules&nbsp;from&nbsp;ruleset&nbsp;by&nbsp;name<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;ruleset_name<br>
@@ -623,7 +623,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;rules<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_rulesets"><strong>get_rulesets</strong></a>(self)</dt><dd><span class="code">Show&nbsp;all&nbsp;rulesets<br>
+<dl><dt><a name="CMKRESTAPI-get_rulesets"><strong>get_rulesets</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;all&nbsp;rulesets<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;None<br>
@@ -632,7 +632,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;list&nbsp;of&nbsp;rulesets<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_service_status"><strong>get_service_status</strong></a>(self, sites=[], query='', columns=[], host_name='')</dt><dd><span class="code">Get&nbsp;service&nbsp;status<br>
+<dl><dt><a name="CMKRESTAPI-get_service_status"><strong>get_service_status</strong></a>(self, sites: List[str] = [], query: Mapping[str, Any] = {}, columns: List[str] = [], host_name: str = '') -&gt; Tuple[Any, str]</dt><dd><span class="code">Get&nbsp;service&nbsp;status<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;sites:&nbsp;Restrict&nbsp;the&nbsp;query&nbsp;to&nbsp;this&nbsp;particular&nbsp;site.<br>
@@ -643,9 +643,9 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(list&nbsp;of&nbsp;dicts&nbsp;in&nbsp;"value",&nbsp;etag)</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_site_connection"><strong>get_site_connection</strong></a>(self, site_id)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-get_site_connection"><strong>get_site_connection</strong></a>(self, site_id: str) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_timeperiod"><strong>get_timeperiod</strong></a>(self, name)</dt><dd><span class="code">Show&nbsp;a&nbsp;time&nbsp;period<br>
+<dl><dt><a name="CMKRESTAPI-get_timeperiod"><strong>get_timeperiod</strong></a>(self, name: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;a&nbsp;time&nbsp;period<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;name:&nbsp;name&nbsp;of&nbsp;the&nbsp;time&nbsp;period<br>
@@ -654,7 +654,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;timeperiod<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_timeperiods"><strong>get_timeperiods</strong></a>(self)</dt><dd><span class="code">Show&nbsp;all&nbsp;time&nbsp;periods<br>
+<dl><dt><a name="CMKRESTAPI-get_timeperiods"><strong>get_timeperiods</strong></a>(self) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;all&nbsp;time&nbsp;periods<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;None<br>
@@ -663,7 +663,7 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;list&nbsp;of&nbsp;timeperiods<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-get_user"><strong>get_user</strong></a>(self, username)</dt><dd><span class="code">Show&nbsp;a&nbsp;user<br>
+<dl><dt><a name="CMKRESTAPI-get_user"><strong>get_user</strong></a>(self, username: str) -&gt; Tuple[Any, str]</dt><dd><span class="code">Show&nbsp;a&nbsp;user<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;username:&nbsp;Username<br>
@@ -671,11 +671,11 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;user&nbsp;<a href="builtins.html#object">object</a>&nbsp;and&nbsp;eTag</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-login_site"><strong>login_site</strong></a>(self, site_id, username, password)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-login_site"><strong>login_site</strong></a>(self, site_id: str, username: str, password: str) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-logout_site"><strong>logout_site</strong></a>(self, site_id)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-logout_site"><strong>logout_site</strong></a>(self, site_id: str) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-move_folder"><strong>move_folder</strong></a>(self, folder, destination, etag='*')</dt><dd><span class="code">Moves&nbsp;a&nbsp;folder&nbsp;into&nbsp;a&nbsp;destination&nbsp;folder.<br>
+<dl><dt><a name="CMKRESTAPI-move_folder"><strong>move_folder</strong></a>(self, folder: str, destination: str, etag: str = '*') -&gt; Tuple[Any, str]</dt><dd><span class="code">Moves&nbsp;a&nbsp;folder&nbsp;into&nbsp;a&nbsp;destination&nbsp;folder.<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;folder:&nbsp;The&nbsp;path&nbsp;of&nbsp;the&nbsp;folder&nbsp;being&nbsp;requested.<br>
@@ -687,11 +687,11 @@ Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;data:&nbsp;folder's&nbsp;data<br>
 &nbsp;&nbsp;&nbsp;&nbsp;etag:&nbsp;current&nbsp;etag&nbsp;value</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-move_rule"><strong>move_rule</strong></a>(self, rule_id, etag, position, folder=None, neighbor_id=None)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-move_rule"><strong>move_rule</strong></a>(self, rule_id: str, etag: str, position: str, folder: str | None = None, neighbor_id: str | None = None) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-pending_changes"><strong>pending_changes</strong></a>(self)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-pending_changes"><strong>pending_changes</strong></a>(self) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-revoke_downtime"><strong>revoke_downtime</strong></a>(self, hostname, services=None)</dt><dd><span class="code">Revokes&nbsp;scheduled&nbsp;downtime<br>
+<dl><dt><a name="CMKRESTAPI-revoke_downtime"><strong>revoke_downtime</strong></a>(self, hostname: str, services: Union[List[str], str, NoneType] = None) -&gt; Tuple[Any, str]</dt><dd><span class="code">Revokes&nbsp;scheduled&nbsp;downtime<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;hostname:&nbsp;name&nbsp;of&nbsp;host<br>
@@ -700,9 +700,9 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;usually&nbsp;empty</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-search_rulesets"><strong>search_rulesets</strong></a>(self, fulltext=None, folder=None, deprecated=False, used=True, name=None)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-search_rulesets"><strong>search_rulesets</strong></a>(self, fulltext: str | None = None, folder: str | None = None, deprecated: bool = False, used: bool = True, name: str | None = None) -&gt; Tuple[Any, str]</dt></dl>
 
-<dl><dt><a name="CMKRESTAPI-set_downtime"><strong>set_downtime</strong></a>(self, comment, start_time, end_time, hostname, services=None)</dt><dd><span class="code">Sets&nbsp;a&nbsp;scheduled&nbsp;downtime&nbsp;on&nbsp;a&nbsp;host&nbsp;or&nbsp;a&nbsp;service<br>
+<dl><dt><a name="CMKRESTAPI-set_downtime"><strong>set_downtime</strong></a>(self, comment: str, start_time: str, end_time: str, hostname: str, services: Union[List[str], str, NoneType] = None) -&gt; Tuple[Any, str]</dt><dd><span class="code">Sets&nbsp;a&nbsp;scheduled&nbsp;downtime&nbsp;on&nbsp;a&nbsp;host&nbsp;or&nbsp;a&nbsp;service<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;comment:&nbsp;string<br>
@@ -714,15 +714,15 @@ Args:<br>
 Returns:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;(data,&nbsp;etag):&nbsp;usually&nbsp;empty</span></dd></dl>
 
-<dl><dt><a name="CMKRESTAPI-version"><strong>version</strong></a>(self)</dt></dl>
+<dl><dt><a name="CMKRESTAPI-version"><strong>version</strong></a>(self) -&gt; Tuple[Any, str]</dt></dl>
 
 <hr>
 Data descriptors defined here:<br>
 <dl><dt><strong>__dict__</strong></dt>
-<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables&nbsp;(if&nbsp;defined)</span></dd>
 </dl>
 <dl><dt><strong>__weakref__</strong></dt>
-<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object&nbsp;(if&nbsp;defined)</span></dd>
 </dl>
 </td></tr></table> <p>
 <table class="section">
@@ -730,14 +730,14 @@ Data descriptors defined here:<br>
 <td class="section-title" colspan=3>&nbsp;<br><a name="MultisiteAPI">class <strong>MultisiteAPI</strong></a>(<a href="builtins.html#object">builtins.object</a>)</td></tr>
     
 <tr><td class="decor title-decor" rowspan=2><span class="code">&nbsp;&nbsp;&nbsp;</span></td>
-<td class="decor title-decor" colspan=2><span class="code"><a href="#MultisiteAPI">MultisiteAPI</a>(site_url=None,&nbsp;api_user=None,&nbsp;api_secret=None)<br>
+<td class="decor title-decor" colspan=2><span class="code"><a href="#MultisiteAPI">MultisiteAPI</a>(site_url:&nbsp;str&nbsp;|&nbsp;None&nbsp;=&nbsp;None,&nbsp;api_user:&nbsp;str&nbsp;|&nbsp;None&nbsp;=&nbsp;None,&nbsp;api_secret:&nbsp;str&nbsp;|&nbsp;None&nbsp;=&nbsp;None)<br>
 &nbsp;<br>
 <br>&nbsp;</span></td></tr>
 <tr><td>&nbsp;</td>
 <td class="singlecolumn">Methods defined here:<br>
-<dl><dt><a name="MultisiteAPI-__init__"><strong>__init__</strong></a>(self, site_url=None, api_user=None, api_secret=None)</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
+<dl><dt><a name="MultisiteAPI-__init__"><strong>__init__</strong></a>(self, site_url: str | None = None, api_user: str | None = None, api_secret: str | None = None)</dt><dd><span class="code">Initialize&nbsp;self.&nbsp;&nbsp;See&nbsp;help(type(self))&nbsp;for&nbsp;accurate&nbsp;signature.</span></dd></dl>
 
-<dl><dt><a name="MultisiteAPI-view"><strong>view</strong></a>(self, view_name, **kwargs)</dt><dd><span class="code">Fetches&nbsp;data&nbsp;from&nbsp;a&nbsp;Multisite&nbsp;view<br>
+<dl><dt><a name="MultisiteAPI-view"><strong>view</strong></a>(self, view_name: str, **kwargs) -&gt; List[Mapping[str, str]]</dt><dd><span class="code">Fetches&nbsp;data&nbsp;from&nbsp;a&nbsp;Multisite&nbsp;view<br>
 &nbsp;<br>
 Args:<br>
 &nbsp;&nbsp;&nbsp;&nbsp;view_name:&nbsp;name&nbsp;of&nbsp;the&nbsp;view&nbsp;to&nbsp;query<br>
@@ -749,10 +749,10 @@ Returns:<br>
 <hr>
 Data descriptors defined here:<br>
 <dl><dt><strong>__dict__</strong></dt>
-<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables</span></dd>
+<dd><span class="code">dictionary&nbsp;for&nbsp;instance&nbsp;variables&nbsp;(if&nbsp;defined)</span></dd>
 </dl>
 <dl><dt><strong>__weakref__</strong></dt>
-<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object</span></dd>
+<dd><span class="code">list&nbsp;of&nbsp;weak&nbsp;references&nbsp;to&nbsp;the&nbsp;object&nbsp;(if&nbsp;defined)</span></dd>
 </dl>
 </td></tr></table></td></tr></table><p>
 <table class="section">
@@ -760,6 +760,10 @@ Data descriptors defined here:<br>
 <td class="section-title" colspan=3>&nbsp;<br><strong class="bigsection">Data</strong></td></tr>
     
 <tr><td class="decor data-decor"><span class="code">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></td><td>&nbsp;</td>
-<td class="singlecolumn"><strong>Dict</strong> = typing.Dict<br>
+<td class="singlecolumn"><strong>APIResultType</strong> = typing.Tuple[typing.Any, str]<br>
+<strong>Dict</strong> = typing.Dict<br>
+<strong>List</strong> = typing.List<br>
+<strong>Mapping</strong> = typing.Mapping<br>
+<strong>RESTResultType</strong> = typing.Tuple[typing.Any, str, requests.models.Response]<br>
 <strong>Tuple</strong> = typing.Tuple</td></tr></table>
 </body></html>

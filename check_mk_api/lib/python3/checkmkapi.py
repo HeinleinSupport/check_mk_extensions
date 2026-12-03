@@ -12,20 +12,24 @@
 """API-Wrapper for the CheckMK 2.0 REST API and the Multisite API (Views)"""
 
 import requests
-import warnings  # type: ignore
+import warnings
 import os
 import json
-import time  # type: ignore
+import time
 import json
-from ast import literal_eval # type: ignore
-from pprint import pprint # type: ignore
-from typing import Any, Dict, Tuple # type: ignore
+from ast import literal_eval
+from pprint import pprint
+from typing import Any, Dict, List, Mapping, Tuple
+from collections.abc import Callable
 from pathlib import Path
 from requests.auth import HTTPBasicAuth
 
-__version__ = "6.1.0"
+__version__ = "6.4.1"
 
-def _check_mk_url(url):
+RESTResultType = Tuple[Any, str, requests.Response]
+APIResultType = Tuple[Any, str]
+
+def _check_mk_url(url: str) -> str:
     """ adds trailing check_mk path component to URL """
     if url[-1] != '/':
         url += '/'
@@ -33,17 +37,17 @@ def _check_mk_url(url):
         url += 'check_mk/'
     return url
 
-def _site_url():
+def _site_url() -> str | None:
     urldefault = None
     if os.environ.get('HOME', 'a') == os.environ.get('OMD_ROOT', 'b'):
         from cmk.ccc.site import get_omd_config
-        siteconfig = get_omd_config(Path(os.environ.get('OMD_ROOT'), ""))
+        siteconfig = get_omd_config(Path(os.environ.get('OMD_ROOT', "")))
         urldefault = 'http://%s:%s/%s' % (siteconfig['CONFIG_APACHE_TCP_ADDR'],
                                           siteconfig['CONFIG_APACHE_TCP_PORT'],
                                           os.environ['OMD_SITE'])
     return urldefault
 
-def _site_creds(username=None):
+def _site_creds(username: str | None = None) -> Tuple[str | None, str | None]:
     password = None
     if os.environ.get('HOME', 'a') == os.environ.get('OMD_ROOT', 'b'):
         import cmk.utils.paths
@@ -58,7 +62,7 @@ def _site_creds(username=None):
     return username, password
 
 class CMKRESTAPI():
-    def __init__(self, site_url=None, api_user=None, api_secret=None, verify_ssl=True):
+    def __init__(self, site_url: str | None =None, api_user: str | None =None, api_secret: str | None =None, verify_ssl: bool=True):
         """Initialize a REST-API instance. URL, User and Secret can be automatically taken from local site if running as site user.
 
         Args:
@@ -71,6 +75,8 @@ class CMKRESTAPI():
         """
         if not site_url:
             site_url = _site_url()
+        if not site_url:
+            raise RuntimeError("site_url is not specified")
         if not api_secret:
             api_user, api_secret = _site_creds(api_user)
         self._api_url = '%sapi/1.0' % _check_mk_url(site_url)
@@ -80,7 +86,7 @@ class CMKRESTAPI():
         self._session.headers['Accept'] = 'application/json'
         self._session.headers['User-Agent'] = f'check_mk_api/{__version__}'
 
-    def _check_response(self, resp):
+    def _check_response(self, resp: requests.Response) -> RESTResultType:
         if resp.content:
             try:
                 data = resp.json()
@@ -91,7 +97,7 @@ class CMKRESTAPI():
         etag = resp.headers.get('ETag', '').strip('"')
         return data, etag, resp
 
-    def _get_url(self, uri, etag=None, data={}):
+    def _get_url(self, uri: str, etag: str | None = None, data: Any = {}) -> RESTResultType:
         return self._check_response(
             self._session.get(
                 f"{self._api_url}/{uri}",
@@ -100,7 +106,7 @@ class CMKRESTAPI():
             )
         )
 
-    def _get_absolute_url(self, url, etag=None, data={}):
+    def _get_absolute_url(self, url: str, etag: str | None = None, data: Any = {}) -> RESTResultType:
         return self._check_response(
             self._session.get(
                 url,
@@ -109,7 +115,7 @@ class CMKRESTAPI():
             )
         )
 
-    def _post_url(self, uri, etag=None, data={}):
+    def _post_url(self, uri: str, etag: str | None = None, data: Any = {}) -> RESTResultType:
         headers={
             "Content-Type": 'application/json',
         }
@@ -124,7 +130,7 @@ class CMKRESTAPI():
             )
         )
 
-    def _put_url(self, uri, etag=None, data={}):
+    def _put_url(self, uri: str, etag: str | None = None, data: Any = {}) -> RESTResultType:
         headers={
             "Content-Type": 'application/json',
         }
@@ -139,7 +145,7 @@ class CMKRESTAPI():
             )
         )
 
-    def _delete_url(self, uri, etag=None, data=None):
+    def _delete_url(self, uri: str, etag: str | None = None, data: Any = None) -> RESTResultType:
         headers={
             "Content-Type": 'application/json',
         }
@@ -153,14 +159,24 @@ class CMKRESTAPI():
             )
         )
 
-    def _request(self, method, uri, ok_code=200, etag=None, data=None):
+    def _request(
+            self,
+            method: Callable[[str, str | None, Any], RESTResultType],
+            uri: str,
+            ok_code: int | List[int] = 200,
+            etag: str | None = None,
+            data: Any = None
+        ) -> APIResultType:
+
         if isinstance(ok_code, int):
             ok_code=[ok_code]
         data, etag, resp = method(uri, etag, data)
         if resp.status_code in ok_code:
             return data, etag
         pprint(data)
-        resp.raise_for_status()        
+        resp.raise_for_status()
+        return None, ""
+
 
 #   .--Folder--------------------------------------------------------------.
 #   |                     _____     _     _                                |
@@ -174,7 +190,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_folder(self, title, parent, name=None, attributes={}):
+    def create_folder(self, title: str, parent: str, name: str|None=None, attributes={}) -> APIResultType:
         """Adds a folder to a parent folder.
 
         Args:
@@ -200,7 +216,7 @@ class CMKRESTAPI():
             data=params,
         )
 
-    def get_folder(self, folder, show_hosts=False):
+    def get_folder(self, folder: str, show_hosts: bool=False) -> APIResultType:
         """Gets a single folder
 
         Args:
@@ -221,7 +237,7 @@ class CMKRESTAPI():
             }
         )
 
-    def get_all_folders(self, parent='/', recursive=False, show_hosts=False):
+    def get_all_folders(self, parent: str='/', recursive: bool=False, show_hosts: bool=False) -> APIResultType:
         """Gets a folder subtree
 
         Args:
@@ -245,7 +261,7 @@ class CMKRESTAPI():
             }
         )
 
-    def delete_folder(self, folder):
+    def delete_folder(self, folder: str) -> APIResultType:
         """Delete a folder
 
         Args:
@@ -261,7 +277,7 @@ class CMKRESTAPI():
             ok_code=204,
         )
 
-    def edit_folder(self, folder, etag=None, title=None, attributes={}, update_attr={}, remove_attr=[]):
+    def edit_folder(self, folder: str, etag: str|None=None, title: str|None=None, attributes={}, update_attr={}, remove_attr=[]) -> APIResultType:
         """Edit a folder
 
         Args:
@@ -298,9 +314,9 @@ class CMKRESTAPI():
                 etag=etag,
                 data=changes,
             )
-        return None, None
+        return None, ""
 
-    def move_folder(self, folder, destination, etag="*"):
+    def move_folder(self, folder: str, destination: str, etag: str="*") -> APIResultType:
         """Moves a folder into a destination folder.
 
         Args:
@@ -336,7 +352,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def add_host(self, hostname, folder, attributes={}):
+    def add_host(self, hostname: str, folder: str, attributes={}) -> APIResultType:
         """Adds a host to a folder in the CheckMK configuration.
 
         Args:
@@ -358,7 +374,7 @@ class CMKRESTAPI():
             },
         )
 
-    def get_host(self, hostname, effective_attr=False):
+    def get_host(self, hostname: str, effective_attr: bool=False) -> APIResultType:
         """Gets host configuration including eTag value.
 
         Args:
@@ -376,7 +392,7 @@ class CMKRESTAPI():
             data={"effective_attributes": "true" if effective_attr else "false"}
         )
 
-    def get_all_hosts(self, effective_attr=False, attributes=True):
+    def get_all_hosts(self, effective_attr: bool=False, attributes: bool=True) -> Tuple[ Mapping[str, Any], Mapping[str, Any] ]:
         """Gets all hosts from the CheckMK configuration.
 
         Args:
@@ -426,7 +442,7 @@ class CMKRESTAPI():
 
         return hosts, etags
 
-    def delete_host(self, hostname):
+    def delete_host(self, hostname: str) -> APIResultType:
         """Deletes a host from the CheckMK configuration.
 
         Args:
@@ -443,7 +459,7 @@ class CMKRESTAPI():
             ok_code=204,
         )
 
-    def edit_host(self, hostname, etag=None, set_attr={}, update_attr={}, unset_attr=[]):
+    def edit_host(self, hostname: str, etag: str|None=None, set_attr={}, update_attr={}, unset_attr=[]) -> APIResultType:
         """Edit a host in the CheckMK configuration.
 
         Args:
@@ -476,9 +492,9 @@ class CMKRESTAPI():
                 etag=etag,
                 data=changes,
             )
-        return None, None
+        return None, ""
 
-    def disc_host(self, hostname, mode="new"):
+    def disc_host(self, hostname: str, mode: str="new") -> APIResultType:
         """Discovers services on a host.
 
         Args:
@@ -508,7 +524,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def _wait_for_activation(self, uri):
+    def _wait_for_activation(self, uri: str) -> RESTResultType:
         code = 302
         while code == 302:
             time.sleep(1)
@@ -516,7 +532,7 @@ class CMKRESTAPI():
             code = resp.status_code
         return data, etag, resp
 
-    def activate(self, sites=[], force_foreign_changes=False):
+    def activate(self, sites: List[str]=[], force_foreign_changes: bool=False) -> APIResultType:
         """Activates pending changes
 
         Args:
@@ -546,14 +562,16 @@ class CMKRESTAPI():
                             return d, e
                         r.raise_for_status()
         resp.raise_for_status()
+        return None, ""
     
-    def pending_changes(self):
+    def pending_changes(self) -> APIResultType:
         data, etag, resp = self._get_url(
             "/domain-types/activation_run/collections/pending_changes"
         )
         if resp.status_code == 200:
             return data, etag
         resp.raise_for_status()
+        return None, ""
 
 
 #   .--Agent---------------------------------------------------------------.
@@ -568,7 +586,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def bake_agents(self):
+    def bake_agents(self) -> APIResultType:
         """Bakes agent packages
 
         Returns:
@@ -579,7 +597,7 @@ class CMKRESTAPI():
             "domain-types/agent/actions/bake/invoke",
         )
 
-    def bake_sign_agents(self,key_id: int,passphrase: str) -> Tuple[Dict[str, Any], str]:
+    def bake_sign_agents(self, key_id: int, passphrase: str) -> APIResultType:
         """Bakes and signs agent packages
 
         Returns:
@@ -596,7 +614,7 @@ class CMKRESTAPI():
             }
         )
 
-    def download_agent(self, hostname, ostype):
+    def download_agent(self, hostname: str, ostype: str) -> Tuple[str, Any]:
         """Download agent package for a host
 
         Args:
@@ -619,6 +637,7 @@ class CMKRESTAPI():
             resp.raw.decode_content = True
             return filename, resp.raw
         resp.raise_for_status()
+        return "", None
 
 #   .--Downtime------------------------------------------------------------.
 #   |           ____                      _   _                            |
@@ -632,8 +651,14 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def set_downtime(self, comment, start_time, end_time, hostname,
-                     services = None):
+    def set_downtime(
+            self,
+            comment: str,
+            start_time: str,
+            end_time: str,
+            hostname: str,
+            services: List[str] | str | None = None
+        ) -> APIResultType:
         """Sets a scheduled downtime on a host or a service
 
         Args:
@@ -676,7 +701,7 @@ class CMKRESTAPI():
                 }
             )
 
-    def revoke_downtime(self, hostname, services = None):
+    def revoke_downtime(self, hostname: str, services: List[str] | str | None = None) -> APIResultType:
         """Revokes scheduled downtime
 
         Args:
@@ -686,7 +711,7 @@ class CMKRESTAPI():
         Returns:
             (data, etag): usually empty
         """
-        params={
+        params: Mapping[str, Any] = {
             'delete_type': 'params',
             'host_name':    hostname,
         }
@@ -720,7 +745,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def acknowledge_host_problem(self, hostname, comment, sticky=True, persistent=False, notify=False):
+    def acknowledge_host_problem(self, hostname: str, comment: str, sticky: bool=True, persistent: bool=False, notify: bool=False) -> APIResultType:
         """Acknowledges host problem
 
         Args:
@@ -746,7 +771,7 @@ class CMKRESTAPI():
             data=params,
         )
 
-    def acknowledge_service_problem(self, hostname, service, comment, sticky=True, persistent=False, notify=False):
+    def acknowledge_service_problem(self, hostname: str, service: str, comment: str, sticky: bool=True, persistent: bool=False, notify: bool=False) -> APIResultType:
         """Acknowledges service problem
 
         Args:
@@ -786,7 +811,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_user(self, username, fullname, args):
+    def create_user(self, username: str, fullname: str, args: Mapping[str, str]) -> APIResultType:
         """Creates a new user
 
         Args:
@@ -808,7 +833,7 @@ class CMKRESTAPI():
             data=params,
         )
 
-    def get_user(self, username):
+    def get_user(self, username: str) -> APIResultType:
         """Show a user
 
         Args:
@@ -822,7 +847,7 @@ class CMKRESTAPI():
             f"objects/user_config/{username}",
         )
 
-    def edit_user(self, username, etag=None, args=None):
+    def edit_user(self, username: str, etag: str|None=None, args: Mapping[str, str]|None=None) -> APIResultType:
         """Edit a user
 
         Args:
@@ -834,15 +859,15 @@ class CMKRESTAPI():
             (data, etag): the user object and eTag
         """
         if not etag:
-            userdata, etag = self.get_user(username)
+            _, etag = self.get_user(username)
         return self._request(
             self._put_url,
             f"objects/host_config/{username}",
-            etag,
+            etag=etag,
             data=args
         )
 
-    def delete_user(self, username):
+    def delete_user(self, username: str) -> APIResultType:
         """Delete a user
 
         Args:
@@ -869,7 +894,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_role(self, role_id, new_role_id, new_alias):
+    def create_role(self, role_id: str, new_role_id: str, new_alias: str) -> APIResultType:
         params = {
             "role_id": role_id,
             "new_role_id": new_role_id,
@@ -881,20 +906,27 @@ class CMKRESTAPI():
             data=params,
         )
         
-    def get_all_roles(self):
+    def get_all_roles(self) -> APIResultType:
         return self._request(
             self._get_url,
             "domain-types/user_role/collections/all",
         )
     
-    def delete_role(self, role_id):
+    def delete_role(self, role_id: str) -> APIResultType:
         return self._request(
             self._delete_url,
             f"objects/user_role/{role_id}",
             ok_code=204,
         )
     
-    def edit_role(self, role_id, new_role_id=None, new_alias=None, new_basedon=None, new_permissions={}):
+    def edit_role(
+            self,
+            role_id: str,
+            new_role_id: str|None=None,
+            new_alias: str|None=None,
+            new_basedon: str|None=None,
+            new_permissions: Mapping[str, str]={},
+        ) -> APIResultType:
         params={}
         if new_role_id:
             params["new_role_id"] = new_role_id
@@ -911,8 +943,9 @@ class CMKRESTAPI():
                 etag=None,
                 data=params,
             )
-            
-    def get_role(self, role_id):
+        return None, ""
+
+    def get_role(self, role_id: str) -> APIResultType:
         return self._request(
             self._get_url,
             f"objects/user_role/{role_id}",
@@ -930,7 +963,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_contactgroup(self, name, alias):
+    def create_contactgroup(self, name: str, alias: str) -> APIResultType:
         """Create a contact group
 
         Args:
@@ -949,7 +982,7 @@ class CMKRESTAPI():
             },
         )
 
-    def get_contactgroup(self, name):
+    def get_contactgroup(self, name: str) -> APIResultType:
         """Get a contact group
 
         Args:
@@ -963,7 +996,7 @@ class CMKRESTAPI():
             f"objects/contact_group_config/{name}"
         )
 
-    def get_all_contactgroups(self):
+    def get_all_contactgroups(self) -> APIResultType:
         """Get all contact groups
 
         Returns:
@@ -974,7 +1007,7 @@ class CMKRESTAPI():
             f"domain-types/contact_group_config/collections/all"
         )
 
-    def edit_contactgroup(self, name, alias, etag="*"):
+    def edit_contactgroup(self, name: str, alias: str, etag: str="*") -> APIResultType:
         """Change the contact group's alias
 
         Args:
@@ -994,7 +1027,7 @@ class CMKRESTAPI():
             }
         )
 
-    def delete_contactgroup(self, name):
+    def delete_contactgroup(self, name: str) -> APIResultType:
         """Delete the contact group
 
         Args:
@@ -1018,7 +1051,14 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_timeperiod(self, name, alias, active_time_ranges, exceptions = [], exclude = []):
+    def create_timeperiod(
+            self,
+            name: str,
+            alias: str,
+            active_time_ranges: List[Mapping[str, str | List[Mapping[str, str]]]],
+            exceptions: List[Mapping[str, str | List[Mapping[str, str]]]]= [],
+            exclude: List[str] = []
+        ) -> APIResultType:
         """Create a time period
 
         Args:
@@ -1046,7 +1086,7 @@ class CMKRESTAPI():
             data=params,
         )
 
-    def get_timeperiods(self):
+    def get_timeperiods(self) -> APIResultType:
         """Show all time periods
 
         Args:
@@ -1061,7 +1101,7 @@ class CMKRESTAPI():
             "domain-types/time_period/collections/all",
         )
 
-    def delete_timeperiod(self, name, etag):
+    def delete_timeperiod(self, name: str, etag: str) -> APIResultType:
         """Delete a time period
 
         Args:
@@ -1078,7 +1118,7 @@ class CMKRESTAPI():
             etag=etag,
         )
 
-    def get_timeperiod(self, name):
+    def get_timeperiod(self, name: str) -> APIResultType:
         """Show a time period
 
         Args:
@@ -1093,7 +1133,15 @@ class CMKRESTAPI():
             f"objects/time_period/{name}",
         )
 
-    def edit_timeperiod(self, name, etag, alias=None, active_time_ranges=[], exceptions=[], exclude=[]):
+    def edit_timeperiod(
+            self,
+            name: str,
+            etag: str,
+            alias: str|None=None,
+            active_time_ranges: List[Mapping[str, str | List[Mapping[str, str]]]] = [],
+            exceptions: List[Mapping[str, str | List[Mapping[str, str]]]] = [],
+            exclude: List[str] = [],
+        ) -> APIResultType:
         """Update a time period
 
         Args:
@@ -1122,7 +1170,7 @@ class CMKRESTAPI():
                 etag=etag,
                 data=params,
             )
-        return None, None
+        return None, ""
 
 #   .--Ruleset-------------------------------------------------------------.
 #   |                  ____        _                _                      |
@@ -1136,7 +1184,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def get_rulesets(self):
+    def get_rulesets(self) -> APIResultType:
         """Show all rulesets
 
         Args:
@@ -1151,8 +1199,15 @@ class CMKRESTAPI():
             "domain-types/ruleset/collections/all",
         )
 
-    def search_rulesets(self, fulltext=None, folder=None, deprecated=False, used=True, name=None):
-        params = {
+    def search_rulesets(
+            self,
+            fulltext: str|None=None,
+            folder: str|None=None,
+            deprecated: bool=False,
+            used: bool=True,
+            name: str|None=None,
+        ) -> APIResultType:
+        params: Mapping[str, Any] = {
             'deprecated': deprecated,
             'used': used,
         }
@@ -1180,7 +1235,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_rule(self, ruleset_name, folder, value_raw, conditions={}, properties={}):
+    def create_rule(self, ruleset_name: str, folder: str, value_raw: str, conditions={}, properties={}) -> APIResultType:
         """Creates a rule
 
         Args:
@@ -1207,7 +1262,7 @@ class CMKRESTAPI():
         )
         
         
-    def get_rules(self, ruleset_name):
+    def get_rules(self, ruleset_name: str) -> APIResultType:
         """Gets rules from ruleset by name
 
         Args:
@@ -1223,7 +1278,7 @@ class CMKRESTAPI():
             data={'ruleset_name': ruleset_name},
         )
 
-    def delete_rule(self, rule_id):
+    def delete_rule(self, rule_id: str) -> APIResultType:
         """Delete a rule
 
         Args:
@@ -1234,7 +1289,7 @@ class CMKRESTAPI():
             f"/objects/rule/{rule_id}",
         )
 
-    def edit_rule(self, rule_id, etag, value_raw, conditions={}, properties={}):
+    def edit_rule(self, rule_id: str, etag: str, value_raw: str, conditions={}, properties={}) -> APIResultType:
         return self._request(
             self._put_url,
             f'objects/rule/{rule_id}',
@@ -1246,8 +1301,8 @@ class CMKRESTAPI():
             }
         )
     
-    def move_rule(self, rule_id, etag, position, folder=None, neighbor_id=None):
-        params = {
+    def move_rule(self, rule_id: str, etag: str, position: str, folder: str|None=None, neighbor_id: str|None=None) -> APIResultType:
+        params: Mapping[str, Any] = {
             'position': position,
         }
         if position in ['top_of_folder', 'bottom_of_folder']:
@@ -1279,7 +1334,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_host_tag_group(self, name, title, tags, topic = None, help = None):
+    def create_host_tag_group(self, name: str, title: str, tags: List[Mapping[str, str]], topic: str|None = None, help: str|None = None) -> APIResultType:
         """Create a host tag group
 
         Args:
@@ -1307,7 +1362,7 @@ class CMKRESTAPI():
             data=params,
         )
 
-    def get_host_tag_groups(self):
+    def get_host_tag_groups(self) -> APIResultType:
         """Show all host tag groups
 
         Args:
@@ -1322,7 +1377,7 @@ class CMKRESTAPI():
             "domain-types/host_tag_group/collections/all",
         )
 
-    def get_host_tag_group(self, name):
+    def get_host_tag_group(self, name: str) -> APIResultType:
         """Show a host tag group
 
         Args:
@@ -1337,7 +1392,7 @@ class CMKRESTAPI():
             f"objects/host_tag_group/{name}",
         )
 
-    def delete_host_tag_group(self, name):
+    def delete_host_tag_group(self, name: str) -> APIResultType:
         """Delete a host tag group
 
         Args:
@@ -1352,7 +1407,16 @@ class CMKRESTAPI():
             ok_code=204,
         )
 
-    def edit_host_tag_group(self, name, etag, title = None, topic = None, help = None, tags = [], repair = False):
+    def edit_host_tag_group(
+            self,
+            name: str,
+            etag: str,
+            title: str|None = None,
+            topic: str|None = None,
+            help: str|None = None,
+            tags: List[Mapping[str, str]] = [],
+            repair: bool = False
+        ) -> APIResultType:
         """Update a host tag group
 
         Args:
@@ -1367,7 +1431,7 @@ class CMKRESTAPI():
             host tag group
             etag
         """
-        params = {'repair': repair}
+        params: Mapping[str, Any] = {'repair': repair}
         if title:
             params['title'] = title
         if topic:
@@ -1383,7 +1447,7 @@ class CMKRESTAPI():
                 etag=etag,
                 data=params,
             )
-        return None, None
+        return None, ""
 
 #   .--Auxiliary Tags------------------------------------------------------.
 #   |      _              _ _ _                    _____                   |
@@ -1397,7 +1461,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_aux_tag(self, name, title, topic, help = None):
+    def create_aux_tag(self, name: str, title: str, topic: str, help: str|None = None) -> APIResultType:
         """Create an auxiliary tag
 
         Args:
@@ -1422,7 +1486,7 @@ class CMKRESTAPI():
             data=params,
         )
 
-    def get_aux_tags(self):
+    def get_aux_tags(self) -> APIResultType:
         """Show all auxiliary tags
 
         Args:
@@ -1437,7 +1501,7 @@ class CMKRESTAPI():
             "domain-types/aux_tag/collections/all",
         )
 
-    def get_aux_tag(self, name):
+    def get_aux_tag(self, name: str) -> APIResultType:
         """Show an auxiliary tag
 
         Args:
@@ -1452,7 +1516,7 @@ class CMKRESTAPI():
             f"objects/aux_tag/{name}",
         )
 
-    def delete_aux_tag(self, name):
+    def delete_aux_tag(self, name: str) -> APIResultType:
         """Delete an auxiliary tag
 
         Args:
@@ -1467,7 +1531,7 @@ class CMKRESTAPI():
             ok_code=204,
         )
 
-    def edit_aux_tag(self, name, title = None, topic = None, help = None):
+    def edit_aux_tag(self, name: str, title: str|None = None, topic: str|None = None, help: str|None = None) -> APIResultType:
         """Update an auxiliary tag
 
         Args:
@@ -1494,7 +1558,7 @@ class CMKRESTAPI():
                 etag='*',
                 data=params,
             )
-        return None, None
+        return None, ""
 
 #   .--Notifications-------------------------------------------------------.
 #   |       _   _       _   _  __ _           _   _                        |
@@ -1508,7 +1572,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_notification_rule(self, rule_config):
+    def create_notification_rule(self, rule_config: Mapping[str, Any]) -> APIResultType:
         """Create a notification rule
 
         Args:
@@ -1525,7 +1589,7 @@ class CMKRESTAPI():
             },
         )
 
-    def get_all_notification_rules(self):
+    def get_all_notification_rules(self) -> APIResultType:
         """Show all notification rules
 
         Args:
@@ -1540,7 +1604,7 @@ class CMKRESTAPI():
             "domain-types/notification_rule/collections/all",
         )
 
-    def get_notification_rule(self, rule_id):
+    def get_notification_rule(self, rule_id: str) -> APIResultType:
         """Show a notification rule
 
         Args:
@@ -1555,7 +1619,7 @@ class CMKRESTAPI():
             f"objects/notification_rule/{rule_id}",
         )
 
-    def delete_notification_rule(self, rule_id):
+    def delete_notification_rule(self, rule_id: str) -> APIResultType:
         """Delete a notification rule
 
         Args:
@@ -1570,7 +1634,7 @@ class CMKRESTAPI():
             ok_code=204,
         )
 
-    def edit_notification_rule(self, rule_id, rule_config):
+    def edit_notification_rule(self, rule_id: str, rule_config: Mapping[str, Any]) -> APIResultType:
         """Replace a notification rule
 
         Args:
@@ -1601,7 +1665,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def bulk_create_host_groups(self, entries = {}):
+    def bulk_create_host_groups(self, entries: Mapping[str, str] = {}) -> APIResultType:
         """Bulk create host groups
 
         Args:
@@ -1621,7 +1685,7 @@ class CMKRESTAPI():
             })
         
 
-    def bulk_delete_host_groups(self, entries = []):
+    def bulk_delete_host_groups(self, entries: List[str]= []) -> APIResultType:
         """Bulk delete host groups
 
         Args:
@@ -1638,7 +1702,7 @@ class CMKRESTAPI():
                 "entries": entries,
             })
 
-    def bulk_edit_host_groups(self, entries = {}):
+    def bulk_edit_host_groups(self, entries: Mapping[str, str] = {}) -> APIResultType:
         """Bulk update host groups (change alias)
 
         Args:
@@ -1658,7 +1722,7 @@ class CMKRESTAPI():
                 "entries": list_of_host_groups,
             })
 
-    def create_host_group(self, name, title):
+    def create_host_group(self, name: str, title: str) -> APIResultType:
         """Create host group
 
         Args:
@@ -1676,7 +1740,7 @@ class CMKRESTAPI():
                 "alias": title,
             })
 
-    def get_all_host_groups(self):
+    def get_all_host_groups(self) -> APIResultType:
         """Show all host groups
 
         Args:
@@ -1691,7 +1755,7 @@ class CMKRESTAPI():
             "domain-types/host_group_config/collections/all",
         )
 
-    def delete_host_group(self, name):
+    def delete_host_group(self, name: str) -> APIResultType:
         """Delete a host group
 
         Args:
@@ -1706,7 +1770,7 @@ class CMKRESTAPI():
             ok_code=204,
         )
         
-    def get_host_group(self, name):
+    def get_host_group(self, name: str) -> APIResultType:
         """Show a host group
 
         Args:
@@ -1720,7 +1784,7 @@ class CMKRESTAPI():
             f"objects/host_group_config/{name}"
         )
 
-    def edit_host_group(self, name, title, etag="*"):
+    def edit_host_group(self, name: str, title: str, etag: str="*") -> APIResultType:
         """Update a host group
 
         Args:
@@ -1750,7 +1814,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def get_host_status(self, sites=[], query="", columns=[]):
+    def get_host_status(self, sites: List[str]=[], query: Mapping[str, Any]={}, columns: List[str]=[]) -> APIResultType:
         """Get host status
 
         Args:
@@ -1761,7 +1825,7 @@ class CMKRESTAPI():
         Returns:
             (list of dicts in "value", etag)
         """
-        data = {}
+        data: Mapping[str, Any] = {}
         if sites:
             data["sites"] = sites
         if query:
@@ -1769,7 +1833,7 @@ class CMKRESTAPI():
         if columns:
             data["columns"] = columns
         return self._request(
-            self._get_url,
+            self._post_url,
             "/domain-types/host/collections/all",
             data = data,
         )
@@ -1786,7 +1850,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def get_service_status(self, sites=[], query="", columns=[], host_name=""):
+    def get_service_status(self, sites: List[str]=[], query: Mapping[str, Any]={}, columns: List[str]=[], host_name: str="") -> APIResultType:
         """Get service status
 
         Args:
@@ -1809,7 +1873,7 @@ class CMKRESTAPI():
         if host_name:
             data["host_name"] = host_name
         return self._request(
-            self._get_url,
+            self._post_url,
             "/domain-types/service/collections/all",
             data = data,
         )
@@ -1832,7 +1896,7 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def delete_site_connection(self, site_id):
+    def delete_site_connection(self, site_id: str) -> APIResultType:
         """Delete a site connection
 
         Args:
@@ -1847,7 +1911,7 @@ class CMKRESTAPI():
             ok_code=204,
         )
 
-    def create_site_connection(self, site_config):
+    def create_site_connection(self, site_config: Mapping[str, Any]) -> APIResultType:
         """Create a site connection
 
         Args:
@@ -1862,27 +1926,27 @@ class CMKRESTAPI():
             data=site_config,
         )
 
-    def get_all_site_connections(self):
+    def get_all_site_connections(self) -> APIResultType:
         """Returns all sites"""
         return self._request(
             self._get_url,
             'domain-types/site_connection/collections/all',
         )
 
-    def edit_site_connection(self, site_id, site_config):
+    def edit_site_connection(self, site_id: str, site_config: Mapping[str, Any]) -> APIResultType:
         return self._request(
             self._put_url,
             f'objects/site_connection/{site_id}',
             data=site_config,
         )
 
-    def get_site_connection(self, site_id):
+    def get_site_connection(self, site_id: str) -> APIResultType:
         return self._request(
             self._get_url,
             f'objects/site_connection/{site_id}',
         )
 
-    def login_site(self, site_id, username, password):
+    def login_site(self, site_id: str, username: str, password: str) -> APIResultType:
         params = {
             'username': username,
             'password': password,
@@ -1894,14 +1958,14 @@ class CMKRESTAPI():
             ok_code=204,
         )
 
-    def logout_site(self, site_id):
+    def logout_site(self, site_id: str) -> APIResultType:
         return self._request(
             self._post_url,
             f'objects/site_connection/{site_id}/actions/logout/invoke',
             ok_code=204,
         )
 
-    def version(self):
+    def version(self) -> APIResultType:
         return self._request(
             self._get_url,
             "version",
@@ -1919,12 +1983,17 @@ class CMKRESTAPI():
 #   '----------------------------------------------------------------------'
 #.
 
-    def create_password(self,
-        name, 
-        title,
-        password,
-        comment="", documentation_url="", editable_by=None, shared=[]):
-        params = {
+    def create_password(
+            self,
+            name: str, 
+            title: str,
+            password: str,
+            comment: str="",
+            documentation_url: str="",
+            editable_by: str="",
+            shared: List[str]=[]
+        ) -> APIResultType:
+        params: Mapping[str, Any] = {
             "ident": name,
             "title": title,
             "password": password,
@@ -1943,35 +2012,36 @@ class CMKRESTAPI():
             data=params,
         )
     
-    def get_all_passwords(self):
+    def get_all_passwords(self) -> APIResultType:
         return self._request(
             self._get_url,
             'domain-types/password/collections/all',
         )
 
-    def delete_password(self, name):
+    def delete_password(self, name: str) -> APIResultType:
         return self._request(
             self._delete_url,
             f'objects/password/{name}',
             ok_code=204,
         )
 
-    def get_password(self, name):
+    def get_password(self, name: str) -> APIResultType:
         return self._request(
             self._get_url,
             f'objects/password/{name}',
         )
 
-    def edit_password(self,
-        name,
-        etag,
-        title=None,
-        comment=None,
-        documentation_url=None,
-        password=None,
-        editable_by=None,
-        shared=None,
-        ):
+    def edit_password(
+            self,
+            name: str,
+            etag: str,
+            title: str="",
+            comment: str="",
+            documentation_url: str="",
+            password: str="",
+            editable_by: str="",
+            shared: List[str]=[],
+        ) -> APIResultType:
         params = {}
         if title:
             params['title'] = title
@@ -1992,6 +2062,7 @@ class CMKRESTAPI():
                 etag=etag,
                 data=params,
             )
+        return None, ""
 
 #
 #   .--MULTISITE-----------------------------------------------------------.
@@ -2007,15 +2078,20 @@ class CMKRESTAPI():
 #.
     
 class MultisiteAPI():
-    def __init__(self, site_url=None, api_user=None, api_secret=None):
+    def __init__(self, site_url: str|None=None, api_user: str|None=None, api_secret: str|None=None):
         if not site_url:
             site_url = _site_url()
+        if not site_url:
+            raise RuntimeError("site_url is not specified")
         if not api_secret:
             api_user, api_secret = _site_creds(api_user)
         self._site_url = _check_mk_url(site_url)
 
+        if not api_user and not api_secret:
+            raise RuntimeError("No api_user and api_secret")
+
         self._session = requests.session()
-        self._session.auth = HTTPBasicAuth(api_user, api_secret)
+        self._session.auth = HTTPBasicAuth(username=str(api_user), password=str(api_secret))
         self._session.headers['User-Agent'] = f'check_mk_api/{__version__}'
 
         self._base_params = {
@@ -2024,7 +2100,7 @@ class MultisiteAPI():
             '_transid': '-1',
         }
 
-    def _api_request(self, api_url, params, data=None):
+    def _api_request(self, api_url: str, params, data=None) -> Tuple[Any, Any]:
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
             params.update(self._base_params)
@@ -2051,8 +2127,9 @@ class MultisiteAPI():
             if resp.status_code == 302:
                 raise ValueError(f"Got redirection, maybe wrong credentials")
             resp.raise_for_status()
+        return None, ""
 
-    def view(self, view_name, **kwargs):
+    def view(self, view_name: str, **kwargs) -> List[Mapping[str, str]]:
         """Fetches data from a Multisite view
 
         Args:
