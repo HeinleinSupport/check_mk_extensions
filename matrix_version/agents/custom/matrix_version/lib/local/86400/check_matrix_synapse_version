@@ -1,0 +1,26 @@
+#!/bin/bash
+# (c) 2026 Heinlein Consulting GmbH
+
+# current_version=$(dpkg-query -W matrix-synapse-py3 | cut -f 2 -d "	")
+# 
+# # echo ${current_version%+*}
+# 
+# latest_version=$(curl -s https://api.github.com/repos/element-hq/synapse/releases/latest | jq -r .name)
+# 
+# # echo ${latest_version#v}
+# 
+# if [ ${current_version%+*} = ${latest_version#v} ]; then
+#     echo "0 \"Matrix Version\" - Installed version $current_version is current"
+# else
+#     echo "1 \"Matrix Version\" - Installed version $current_version is old. Latest is $latest_version"
+# fi
+
+apt update > /dev/null 2>&1
+
+update=$( apt list --upgradable 2> /dev/null | grep matrix-synapse-py3 )
+
+if [ -z "$update" ]; then
+    echo "0 \"Matrix Version\" - Installed version is current"
+else
+    echo "1 \"Matrix Version\" - $update"
+fi

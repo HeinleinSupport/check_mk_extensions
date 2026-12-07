@@ -1,0 +1,11 @@
+{'author': 'Robert Sander <r.sander@heinlein-support.de>',
+ 'description': 'Compares locally installed (.deb) Matrix Synapse version '
+                'against Github latest Release\n',
+ 'download_url': 'https://github.com/HeinleinSupport/check_mk_extensions/',
+ 'files': {'agents': ['custom/matrix_version/lib/local/86400/check_matrix_synapse_version']},
+ 'name': 'matrix_version',
+ 'title': 'Matrix Synapse Version Check',
+ 'version': '0.2.0',
+ 'version.min_required': '2.0.0b1',
+ 'version.packaged': '2.4.0p18',
+ 'version.usable_until': None}
