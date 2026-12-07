@@ -44,6 +44,7 @@ if args.site:
     resp = mapi.view(view_name='cluster_hosts', filled_in='filter', site=args.site)
 else:
     resp = mapi.view(view_name='cluster_hosts')
+
 hosts = {}
 for item in resp:
     # pprint(item)

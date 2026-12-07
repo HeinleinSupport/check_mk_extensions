@@ -60,7 +60,7 @@ for host in hosts.keys():
             wato.edit_host(host, etag=etag, update_attr={'parents': [ hosts[host] ]})
             changes = True
         elif len(watohost['extensions']['attributes'].get('parents', [])) == 1:
-            print("%s gets no specific parent" % (host, hosts[host]))
+            print("%s gets no specific parent" % host)
             wato.edit_host(host, etag=etag, unset_attr=['parents'])
             changes = True
 if changes:

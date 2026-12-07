@@ -10,7 +10,7 @@
                    'container_piggyback_translation.py']},
  'name': 'helper',
  'title': 'Helper',
- 'version': '0.16.0',
+ 'version': '0.17.0',
  'version.min_required': '2.2.0p9',
- 'version.packaged': '2.3.0p34',
+ 'version.packaged': '2.5.0p9',
  'version.usable_until': None}
