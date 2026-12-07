@@ -4,10 +4,10 @@
                 '\n'
                 'Gives a WARNING if not virtual hardware.\n',
  'download_url': 'https://github.com/HeinleinSupport/check_mk_extensions/',
- 'files': {'agents': ['custom/ifacehw/lib/local/ifacehw']},
+ 'files': {'agents': ['custom/ifacehw/lib/local/86400/ifacehw']},
  'name': 'ifacehw',
  'title': 'Check Network Interface virtual Hardware',
- 'version': '1.2.1',
- 'version.min_required': '1.5.0b1',
- 'version.packaged': '2.5.0p3',
+ 'version': '1.2.2',
+ 'version.min_required': '1.2.8b1',
+ 'version.packaged': '2.4.0p43',
  'version.usable_until': None}
