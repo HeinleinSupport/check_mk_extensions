@@ -77,7 +77,7 @@ snmp_section_dell_sc_iomod = SimpleSNMPSection(
         exists(".1.3.6.1.4.1.674.11000.2000.500.1.2.1.0"),
     ),
     fetch = SNMPTree(
-      base = '.1.3.6.1.4.1.674.11000.2000.500.1.2.20.1',
+      base = '.1.3.6.1.4.1.674.11000.2000.500.1.2.22.1',
       oids = [
         OIDEnd(),    # scEnclIoModNbr
         '3',    # scEnclIoModStatus
