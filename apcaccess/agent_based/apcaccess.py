@@ -124,8 +124,8 @@ def check_apcaccess(item: str, params, section: Section) -> CheckResult:
         )
         for key in params_capacity.keys():
             if key in params:
-                if params[key][0] == "fixed_levels":
-                    params_capacity[key] = params[key]
+                if params[key][0] == "fixed":
+                    params_capacity[key] = params[key][1]
         yield from check_ups_capacity(params_capacity, data["Battery"], None, None)
         if data.get('STATUS') != 'ONLINE' and data.get('STATUS') != 'ONLINE SLAVE':
             if 'SELFTEST' in data:
